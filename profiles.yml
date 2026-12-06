@@ -8,7 +8,8 @@ data_eng_dbt:
       threads: 4
     prod:
       type: duckdb
-      path: data_eng_dbt.duckdb
+      path: "md:data_eng_dbt"
+      motherduck_token: "{{ env_var('MOTHERDUCK_TOKEN', '') }}"
       schema: analytics
       threads: 4
     ci:

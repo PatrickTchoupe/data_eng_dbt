@@ -4,8 +4,6 @@ name: dbt CI
 on:
   pull_request:
     branches: [main]      # à chaque PR qui vise main
-  push:
-    branches: [main]      # à chaque push sur main (après un merge)
   workflow_dispatch:      # bouton "Run workflow"
 
 # ─── Variables disponibles dans tous les jobs ──────────────

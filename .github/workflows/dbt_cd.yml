@@ -1,0 +1,63 @@
+name: dbt CD (déploiement prod)
+
+on:
+  push:
+    branches: [main]       # chaque merge sur main = un déploiement
+  workflow_dispatch:       # redéploiement manuel si besoin
+
+# Jamais deux déploiements en parallèle sur la prod.
+# Un nouveau déploiement attend que le précédent se termine.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+
+  # ─── JOB 1 : mettre à jour la prod ──────────────────────
+  deploy:
+    name: "1 · Déployer en prod"
+    runs-on: ubuntu-latest
+    environment: production          # → secrets de prod + approbation éventuelle
+    env:
+      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: dbt deps
+
+      - name: dbt build sur la prod
+        run: dbt build --target prod
+
+      - name: Générer la documentation de prod
+        run: |
+          dbt docs generate --target prod --static
+          mkdir site
+          cp target/static_index.html site/index.html
+
+      - name: Préparer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaqueter le site pour Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # ─── JOB 2 : publier la documentation ───────────────────
+  publish-docs:
+    name: "2 · Publier la documentation"
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write          # droit de publier sur Pages
+      id-token: write       # nécessaire pour prouver l'identité du workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

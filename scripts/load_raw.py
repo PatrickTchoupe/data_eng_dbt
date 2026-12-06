@@ -6,7 +6,7 @@ import duckdb
 import os
 
 SOURCE_DB = "tpch_source.duckdb"   # le "système source" (l'ERP du grossiste)
-TARGET_DB = "data_eng_dbt.duckdb"  # ton entrepôt, celui que dbt transforme
+TARGET_DB = os.environ.get("TARGET_DB", "data_eng_dbt.duckdb")  # ton entrepôt, celui que dbt transforme
 
 # 1. Générer le système source une seule fois
 src = duckdb.connect(SOURCE_DB)

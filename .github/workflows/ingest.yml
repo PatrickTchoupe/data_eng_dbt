@@ -1,0 +1,31 @@
+name: Ingestion (simulée)
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Date de début (incluse)"
+        required: true
+        default: "1992-01-01"
+      end_date:
+        description: "Date de fin (exclue)"
+        required: true
+        default: "1996-01-01"
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+      TARGET_DB: "md:data_eng_dbt"
+      TPCH_SF: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Charger le lot dans le RAW de prod
+        run: python scripts/load_raw.py ${{ inputs.start_date }} ${{ inputs.end_date }}
