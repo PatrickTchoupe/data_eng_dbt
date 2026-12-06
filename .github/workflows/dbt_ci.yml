@@ -1,0 +1,99 @@
+name: dbt CI
+
+# ─── QUAND ? ───────────────────────────────────────────────
+on:
+  pull_request:
+    branches: [main]      # à chaque PR qui vise main
+  push:
+    branches: [main]      # à chaque push sur main (après un merge)
+  workflow_dispatch:      # bouton "Run workflow"
+
+# ─── Variables disponibles dans tous les jobs ──────────────
+env:
+  TPCH_SF: "0.1"          # 10 % des données TPC-H
+  DBT_TARGET: ci
+
+jobs:
+
+  # ─── JOB 1 : vérifier que le projet est valide ──────────
+  parse:
+    name: "1 · Vérifier le projet"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip                 # réutilise les paquets d'un run à l'autre
+
+      - name: Installer dbt
+        run: pip install -r requirements.txt
+
+      - name: Installer les packages dbt
+        run: dbt deps
+
+      - name: Parser le projet
+        run: dbt parse --target $DBT_TARGET
+
+  # ─── JOB 2 : construire et tester ───────────────────────
+  build:
+    name: "2 · Construire et tester"
+    needs: parse                     # attend que le job 1 réussisse
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: dbt deps
+
+      - name: Charger les données brutes (ingestion simulée)
+        run: python scripts/load_raw.py 1992-01-01 1999-01-01
+
+      - name: dbt build (modèles + snapshots + tests)
+        run: dbt build --target $DBT_TARGET
+
+      - name: Sauvegarder la base et les résultats
+        if: always()                 # même si dbt build a échoué
+        uses: actions/upload-artifact@v5
+        with:
+          name: dbt-build
+          path: |
+            data_eng_dbt.duckdb
+            target/manifest.json
+            target/run_results.json
+            logs/dbt.log
+          retention-days: 7
+
+  # ─── JOB 3 : générer la documentation ───────────────────
+  docs:
+    name: "3 · Générer la documentation"
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: dbt deps
+
+      - name: Récupérer la base construite par le job 2
+        uses: actions/download-artifact@v5
+        with:
+          name: dbt-build
+
+      - name: Générer la doc en un seul fichier HTML
+        run: dbt docs generate --target $DBT_TARGET --static
+
+      - name: Publier la doc comme artefact
+        uses: actions/upload-artifact@v5
+        with:
+          name: dbt-docs
+          path: target/static_index.html
