@@ -2,8 +2,13 @@ name: dbt CD (déploiement prod)
 
 on:
   push:
-    branches: [main]       # chaque merge sur main = un déploiement
-  workflow_dispatch:       # redéploiement manuel si besoin
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_refresh_select:
+        description: "Modèles à reconstruire entièrement (sélecteur dbt). Laisser vide pour un déploiement normal."
+        required: false
+        default: ""
 
 # Jamais deux déploiements en parallèle sur la prod.
 # Un nouveau déploiement attend que le précédent se termine.
@@ -29,6 +34,12 @@ jobs:
       - run: pip install -r requirements.txt
       - run: dbt deps
 
+      - name: Full refresh ciblé (seulement si demandé)
+        if: github.event_name == 'workflow_dispatch' && inputs.full_refresh_select != ''
+        env:
+          FULL_REFRESH_SELECT: ${{ inputs.full_refresh_select }}
+        run: dbt run --target prod --select "$FULL_REFRESH_SELECT" --full-refresh
+        
       - name: dbt build sur la prod
         run: dbt build --target prod
 
