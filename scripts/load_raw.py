@@ -37,6 +37,15 @@ con.execute("""CREATE TABLE IF NOT EXISTS raw.orders AS
 con.execute("""CREATE TABLE IF NOT EXISTS raw.lineitem AS
                SELECT *, now() AS _loaded_at FROM src.main.lineitem LIMIT 0""")
 
+con.execute("BEGIN TRANSACTION")
+
+con.execute("""DELETE FROM raw.lineitem
+               WHERE l_orderkey IN (
+                   SELECT o_orderkey FROM raw.orders
+                   WHERE o_orderdate >= ? AND o_orderdate < ?)""", [start, end])
+con.execute("""DELETE FROM raw.orders
+               WHERE o_orderdate >= ? AND o_orderdate < ?""", [start, end])
+
 con.execute("""INSERT INTO raw.orders
                SELECT *, now() FROM src.main.orders
                WHERE o_orderdate >= ? AND o_orderdate < ?""", [start, end])
@@ -44,6 +53,8 @@ con.execute("""INSERT INTO raw.lineitem
                SELECT l.*, now() FROM src.main.lineitem l
                JOIN src.main.orders o ON l.l_orderkey = o.o_orderkey
                WHERE o.o_orderdate >= ? AND o.o_orderdate < ?""", [start, end])
+
+con.execute("COMMIT")
 
 n = con.execute("SELECT count(*) FROM raw.orders").fetchone()[0]
 print(f"Lot {start} -> {end} chargé. raw.orders contient maintenant {n} lignes.")
