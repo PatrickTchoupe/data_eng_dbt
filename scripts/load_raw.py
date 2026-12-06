@@ -3,6 +3,7 @@ Usage : python scripts/load_raw.py 1992-01-01 1996-01-01
 """
 import sys
 import duckdb
+import os
 
 SOURCE_DB = "tpch_source.duckdb"   # le "système source" (l'ERP du grossiste)
 TARGET_DB = "data_eng_dbt.duckdb"  # ton entrepôt, celui que dbt transforme
@@ -14,7 +15,9 @@ existing = [r[0] for r in src.execute(
     "select table_name from information_schema.tables").fetchall()]
 if "orders" not in existing:
     print("Génération des données TPC-H (une seule fois)...")
-    src.execute("CALL dbgen(sf = 1)")
+    sf = float(os.environ.get("TPCH_SF", "1"))
+    print(f"Génération des données TPC-H (scale factor {sf})...")
+    src.execute(f"CALL dbgen(sf = {sf})")
 src.close()
 
 # 2. Charger un lot dans RAW

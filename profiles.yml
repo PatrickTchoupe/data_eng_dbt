@@ -11,3 +11,8 @@ data_eng_dbt:
       path: data_eng_dbt.duckdb
       schema: analytics
       threads: 4
+    ci:
+      type: duckdb
+      path: data_eng_dbt.duckdb
+      schema: dbt_ci
+      threads: 4

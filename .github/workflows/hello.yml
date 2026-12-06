@@ -1,0 +1,20 @@
+name: Hello CI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dire bonjour
+        run: echo "Bonjour ! Je tourne sur la branche ${{ github.ref_name }}"
+
+      - name: Récupérer le code du repo
+        uses: actions/checkout@v7
+
+      - name: Regarder ce qu'il y a sur la machine
+        run: |
+          ls -la
+          python --version
