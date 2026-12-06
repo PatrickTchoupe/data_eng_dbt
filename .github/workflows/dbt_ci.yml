@@ -50,11 +50,17 @@ jobs:
       - run: pip install -r requirements.txt
       - run: dbt deps
 
-      - name: Charger les données brutes (ingestion simulée)
-        run: python scripts/load_raw.py 1992-01-01 1999-01-01
+      - name: Charger un premier lot (1992 → 1996)
+        run: python scripts/load_raw.py 1992-01-01 1996-01-01
 
-      - name: dbt build (modèles + snapshots + tests)
+      - name: dbt build — premier passage (construction complète)
         run: dbt build --target $DBT_TARGET
+
+      - name: Charger un second lot (1996 → 1999)
+        run: python scripts/load_raw.py 1996-01-01 1999-01-01
+
+      - name: dbt build — second passage (chemin incrémental)
+        run: dbt build --target $DBT_TARGET --select config.materialized:incremental+
 
       - name: Sauvegarder la base et les résultats
         if: always()                 # même si dbt build a échoué
