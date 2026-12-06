@@ -46,11 +46,11 @@ models:
               config:
                 severity: warn      
       - name: order_status
-        description: "F = terminée, O = ouverte"
+        description: "F = terminée, O = ouverte, P = partielle"
         data_tests:
           - accepted_values:
               arguments:
-                values: ['F', 'O', 'P']
+                values: ['F', 'O']
 
   - name: fct_order_items
     description: "Une ligne par ligne de commande, chargée en incrémental"
