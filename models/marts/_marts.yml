@@ -46,7 +46,7 @@ models:
               config:
                 severity: warn      
       - name: order_status
-        description: "F = terminée, O = ouverte, P = partielle"
+        description: "F = terminée, O = ouverte"
         data_tests:
           - accepted_values:
               arguments:
