@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: "Un client par ligne, enrichi de son pays et de sa région"
+    columns:
+      - name: customer_id
+        description: "Clé de la dimension client"
+        data_tests: [unique, not_null]
+      - name: market_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'HOUSEHOLD', 'MACHINERY']
+
+  - name: dim_parts
+    description: "Un produit par ligne"
+    columns:
+      - name: part_id
+        data_tests: [unique, not_null]
+
+  - name: dim_suppliers
+    description: "Un fournisseur par ligne, enrichi de son pays et de sa région"
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "Une commande par ligne, avec ses montants agrégés"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: "Clé étrangère vers dim_customers"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_status
+        description: "F = terminée, O = ouverte, P = partielle"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['F', 'O', 'P']
+
+  - name: fct_order_items
+    description: "Une ligne par ligne de commande, chargée en incrémental"
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: part_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_parts')
+                field: part_id
+      - name: supplier_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_suppliers')
+                field: supplier_id
+
+  - name: dim_customers_history
+    description: "Historique SCD2 des clients, une ligne par version"
+    columns:
+      - name: customer_version_key
+        data_tests: [unique, not_null]
