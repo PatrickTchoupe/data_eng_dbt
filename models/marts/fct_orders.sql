@@ -2,7 +2,7 @@
 {{
     config(
         materialized = 'incremental',
-        unique_key = 'order_item_key',
+        unique_key = 'order_id',
         incremental_strategy = 'merge'
     )
 }}
