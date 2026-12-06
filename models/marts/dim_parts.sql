@@ -12,6 +12,7 @@ final as (
         part_type,
         part_size,
         container,
+        null as test_col,
         retail_price
     from parts
 )

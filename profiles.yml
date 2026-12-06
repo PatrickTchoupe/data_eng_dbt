@@ -6,3 +6,8 @@ data_eng_dbt:
       path: data_eng_dbt.duckdb   # le fichier de base, créé à la racine du projet
       schema: dbt_dev
       threads: 4
+    prod:
+      type: duckdb
+      path: data_eng_dbt.duckdb
+      schema: analytics
+      threads: 4

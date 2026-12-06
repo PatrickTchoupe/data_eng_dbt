@@ -37,6 +37,14 @@ models:
               arguments:
                 to: ref('dim_customers')
                 field: customer_id
+      - name: net_amount
+        data_tests:
+          - positive_value
+      - name: discount_amount
+        data_tests:
+          - positive_value:
+              config:
+                severity: warn      
       - name: order_status
         description: "F = terminée, O = ouverte, P = partielle"
         data_tests:

@@ -39,7 +39,7 @@ seeds:
     config:
       column_types:
         product_id: integer
-        unit_price: number(10,2)
+        unit_price: numeric(10,2)
     columns:
       - name: product_id
         data_tests: [unique, not_null]
