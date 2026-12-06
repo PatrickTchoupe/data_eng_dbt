@@ -1,0 +1,19 @@
+data_eng_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data_eng_dbt.duckdb   # le fichier de base, créé à la racine du projet
+      schema: dbt_dev
+      threads: 4
+    prod:
+      type: duckdb
+      path: "md:data_eng_dbt"
+      motherduck_token: "{{ env_var('MOTHERDUCK_TOKEN', '') }}"
+      schema: analytics
+      threads: 4
+    ci:
+      type: duckdb
+      path: data_eng_dbt.duckdb
+      schema: dbt_ci
+      threads: 4

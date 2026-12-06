@@ -1,6 +1,14 @@
 # you shouldn't commit these into source control
 # these are the default directory names, adjust/add to fit your needs
 target/
+prod_state/
 dbt_packages/
 logs/
 dbt_internal_packages/
+.venv311/
+*.p8
+*.pem
+.env
+.user.yml
+*.duckdb
+*.duckdb.wal
