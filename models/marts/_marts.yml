@@ -5,7 +5,7 @@ models:
     description: "Un client par ligne, enrichi de son pays et de sa région"
     columns:
       - name: customer_id
-        description: "Clé de la dimension client"
+        description: '{{ doc("customer_id") }}'
         data_tests: [unique, not_null]
       - name: market_segment
         data_tests:
@@ -29,9 +29,10 @@ models:
     description: "Une commande par ligne, avec ses montants agrégés"
     columns:
       - name: order_id
+        description: '{{ doc("order_status") }}'
         data_tests: [unique, not_null]
       - name: customer_id
-        description: "Clé étrangère vers dim_customers"
+        description: '{{ doc("customer_id") }}'
         data_tests:
           - relationships:
               arguments:
@@ -58,6 +59,7 @@ models:
       - name: order_item_key
         data_tests: [unique, not_null]
       - name: customer_id
+        description: '{{ doc("customer_id") }}'
         data_tests:
           - relationships:
               arguments:

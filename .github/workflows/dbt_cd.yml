@@ -39,7 +39,11 @@ jobs:
         env:
           FULL_REFRESH_SELECT: ${{ inputs.full_refresh_select }}
         run: dbt run --target prod --select "$FULL_REFRESH_SELECT" --full-refresh
+      
         
+      - name: source freshness check
+        run: dbt source freshness --target prod
+          
       - name: dbt build sur la prod
         run: dbt build --target prod
 

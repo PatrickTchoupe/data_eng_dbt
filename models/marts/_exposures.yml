@@ -1,0 +1,16 @@
+version: 2
+
+exposures:
+  - name: tableau_ventes_par_region
+    label: Tableau de bord des ventes par région
+    type: dashboard
+    maturity: high
+    url: https://exemple.com/dashboards/ventes
+    description: >
+      Tableau de bord utilisé par la direction commerciale pour suivre
+      le chiffre d'affaires net par région et par segment de client.
+    depends_on:
+      - ref('fct_orders')
+      - ref('dim_customers')
+    owner:
+      name: Patrick Tchoupe
