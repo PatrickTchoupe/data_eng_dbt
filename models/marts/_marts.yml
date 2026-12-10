@@ -3,6 +3,7 @@ version: 2
 models:
   - name: dim_customers
     description: "Un client par ligne, enrichi de son pays et de sa région"
+    latest_version: 1
     columns:
       - name: customer_id
         description: '{{ doc("customer_id") }}'
@@ -12,7 +13,14 @@ models:
           - accepted_values:
               arguments:
                 values: ['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'HOUSEHOLD', 'MACHINERY']
-
+    versions:
+      - v: 1
+        defined_in: dim_customers
+      - v: 2
+        columns:
+          - include: all
+            exclude: [market_segment]
+          - name: segment
   - name: dim_parts
     description: "Un produit par ligne"
     columns:
@@ -83,3 +91,13 @@ models:
     columns:
       - name: customer_version_key
         data_tests: [unique, not_null]
+  - name: customer_value_segments
+    description: "Segmentation des clients en quartiles de chiffre d'affaires net (modèle Python)"
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: value_segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['bronze', 'argent', 'or', 'platine']

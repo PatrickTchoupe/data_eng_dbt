@@ -1,0 +1,10 @@
+version: 2
+
+groups:
+  - name: sales_analytics
+    owner:
+      name: Patrick Tchoupe
+
+  - name: finance
+    owner:
+      name: Équipe Finance
